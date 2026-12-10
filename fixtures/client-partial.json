@@ -1,0 +1,9 @@
+{
+  "client": "quay",
+  "job": "shift-call",
+  "positions": [
+    2,
+    1,
+    0
+  ]
+}

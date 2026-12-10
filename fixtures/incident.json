@@ -1,0 +1,63 @@
+{
+  "client": "quay",
+  "job": "shift-call",
+  "input": {
+    "segment": "quay-speech",
+    "width": 1,
+    "length": 3,
+    "batches": [
+      {
+        "rows": [
+          {
+            "position": 0,
+            "values": [
+              2.0
+            ],
+            "gate": {
+              "generic": 1.0,
+              "harbor-specialist": 3.0
+            }
+          },
+          null,
+          null,
+          null
+        ],
+        "valid": "1000"
+      },
+      {
+        "rows": [
+          {
+            "position": 2,
+            "values": [
+              3.0
+            ],
+            "gate": {
+              "generic": 3.0,
+              "harbor-specialist": 1.0
+            }
+          },
+          null,
+          null,
+          null
+        ],
+        "valid": "1000"
+      }
+    ]
+  },
+  "rule": {
+    "top_k": 1
+  },
+  "experts": {
+    "harbor-specialist": {
+      "row": [
+        10
+      ],
+      "online": false
+    },
+    "generic": {
+      "row": [
+        2
+      ]
+    }
+  }
+}

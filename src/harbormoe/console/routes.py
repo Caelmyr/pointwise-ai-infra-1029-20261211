@@ -2,6 +2,7 @@ from contextlib import closing
 import sqlite3
 
 from ..delivery.service import Broker
+from ..desk.service import Desk
 from ..experts.service import calibrate
 from ..gates.service import route_overlap
 from ..diagnostics.service import batch_dispatch, before_after, compare_inventory, distribution_sweep, layout_compare, load_projection, offline_effects, padding_stats, recheck, sample
@@ -22,7 +23,8 @@ class Console:
                 raise ValueError('expected a request object')
             with closing(sqlite3.connect(self.path,timeout=3)) as connection:
                 connection.execute('PRAGMA journal_mode=WAL')
-                return dispatch(Broker(connection),method,path,query,body)
+                broker = Broker(connection)
+                return dispatch(broker, Desk(connection), method,path,query,body)
         except KeyError as exc:
             return 404,{'status':'missing','key':str(exc.args[0])}
         except ValueError as exc:
@@ -37,7 +39,7 @@ class Console:
             return sample(Broker(connection))
 
 
-def dispatch(broker,method,path,query,body):
+def dispatch(broker,desk,method,path,query,body):
     client,job = query.get('client'),query.get('job')
     operations = {
         ('GET','/healthz'):lambda:{'status':'up'},
@@ -80,6 +82,12 @@ def dispatch(broker,method,path,query,body):
         ('POST','/dispatch-groups'):lambda:batch_dispatch(body),
         ('POST','/tokens/lookup'):lambda:remap(prepare(body.get('input')),body.get('positions')),
         ('POST','/positions'):lambda:broker.via_positions(body),
+        ('POST','/desk/open'):lambda:desk.open(body),
+        ('POST','/desk/packet'):lambda:desk.packet(body),
+        ('POST','/desk/deadline'):lambda:desk.deadline(body),
+        ('GET','/desk/state'):lambda:desk.state(client,job),
+        ('GET','/desk/claims'):lambda:desk.claim_report(client,job),
+        ('GET','/desk/identity'):lambda:desk.canonical_identity(client,job),
     }
     operation = operations.get((method,path))
     if operation:

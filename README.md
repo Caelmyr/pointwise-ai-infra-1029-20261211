@@ -22,6 +22,19 @@ python3 -m harbormoe --db /tmp/quay-shift.db probe GET '/reply?client=quay&job=s
 
 The local `probe` command and HTTP server dispatch the same routes. Use `/terms` for a weighted response trace, `/dispatch-groups` to inspect expert-local physical batches and `/reply/slice` to read delivered positions.
 
+## Duty desk: backfill, deadline and continuation
+
+The stateful desk (`/desk/open`, `/desk/packet`, `/desk/deadline`, `/desk/state`,
+`/desk/claims`, `/desk/identity`) keeps one fixed dispatch per request, accepts expert
+packets in any order or batching, and at the deadline either adopts a usable backup
+(`fallback`) or leaves the position open for a preferred reply (`hold`). Deliveries are
+content-addressed revisions: identical resends read back the original confirmation, and
+adopted values cannot be taken over by late replies. See [docs/DESK.md](docs/DESK.md).
+
+```bash
+python3 -I scripts/desk_flow.py fixtures /tmp/harbormoe-e2e
+```
+
 ## Optional deployment
 
 ```bash
